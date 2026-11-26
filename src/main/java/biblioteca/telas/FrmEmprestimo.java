@@ -1,0 +1,591 @@
+package biblioteca.telas;
+
+import biblioteca.modelo.Emprestimo;
+import biblioteca.modelo.Leitor;
+import biblioteca.modelo.Livro;
+import biblioteca.negocio.ServicoBiblioteca;
+import biblioteca.util.Formato;
+import java.time.LocalDate;
+
+/**
+ * TELA DE NEGÓCIO: Empréstimos e Devoluções.
+ *
+ * Aqui acontecem as operações que dão sentido ao sistema: emprestar um
+ * livro a um leitor, devolver (com cálculo de multa por atraso), renovar
+ * o prazo, cancelar/excluir um empréstimo e consultar o histórico.
+ * Todas as regras ficam na classe ServicoBiblioteca.
+ *
+ * @author Marcos Paulo do Nascimento Correia
+ */
+public class FrmEmprestimo extends javax.swing.JFrame {
+
+    private final ServicoBiblioteca servico = new ServicoBiblioteca();
+
+    public FrmEmprestimo() {
+        initComponents();
+        UtilTela.configurarTabela(tblEmprestimos, 55, 170, 220, 85, 105, 85, 80, 80);
+        txtData.setText(Formato.data(LocalDate.now()));
+        carregarCombos();
+        atualizarTela();
+    }
+
+    // ------------------------------------------------------------------
+    // Métodos auxiliares
+    // ------------------------------------------------------------------
+    private void carregarCombos() {
+        cmbLeitor.removeAllItems();
+        for (Leitor l : servico.listarLeitores()) {
+            cmbLeitor.addItem(l);
+        }
+        cmbLivro.removeAllItems();
+        for (Livro l : servico.listarLivros()) {
+            cmbLivro.addItem(l);
+        }
+        mostrarInfoLeitor();
+        mostrarInfoLivro();
+    }
+
+    private LocalDate dataOperacao() {
+        return Formato.lerData(txtData.getText());
+    }
+
+    private void mostrarInfoLeitor() {
+        Leitor l = (Leitor) cmbLeitor.getSelectedItem();
+        if (l == null) {
+            lblInfoLeitor.setText(" ");
+            return;
+        }
+        int ativos = servico.emprestimosAtivos(l);
+        int atrasados = servico.emprestimosAtrasados(l, LocalDate.now());
+        String texto = "Leitor: " + ativos + " de " + l.getTipo().getLimiteEmprestimos()
+                + " empréstimos em uso | prazo de " + l.getTipo().getPrazoDias() + " dias";
+        if (atrasados > 0) {
+            lblInfoLeitor.setText("<html>" + texto + " | <font color='#b41e1e'><b>"
+                    + atrasados + " em atraso</b></font></html>");
+        } else {
+            lblInfoLeitor.setText(texto);
+        }
+        mostrarPrevisao();
+    }
+
+    private void mostrarInfoLivro() {
+        Livro l = (Livro) cmbLivro.getSelectedItem();
+        if (l == null) {
+            lblInfoLivro.setText(" ");
+            return;
+        }
+        String texto = "Livro: " + l.getQuantidadeDisponivel() + " de " + l.getQuantidadeTotal()
+                + " exemplar(es) disponível(is)";
+        if (l.getQuantidadeDisponivel() == 0) {
+            lblInfoLivro.setText("<html><font color='#b41e1e'><b>" + texto + "</b></font></html>");
+        } else {
+            lblInfoLivro.setText(texto);
+        }
+    }
+
+    private void mostrarPrevisao() {
+        Leitor l = (Leitor) cmbLeitor.getSelectedItem();
+        try {
+            LocalDate prevista = dataOperacao().plusDays(l.getTipo().getPrazoDias());
+            lblPrevisao.setText("Devolução prevista: " + Formato.data(prevista));
+        } catch (RuntimeException ex) {
+            lblPrevisao.setText(" ");
+        }
+    }
+
+    private void atualizarResumo() {
+        LocalDate hoje = LocalDate.now();
+        lblAtivos.setText(String.valueOf(servico.totalAtivos()));
+        lblAtrasados.setText(String.valueOf(servico.totalAtrasados(hoje)));
+        lblDevolvidos.setText(String.valueOf(servico.totalDevolvidos()));
+        lblMultas.setText(Formato.moeda(servico.totalMultasRecebidas()));
+        lblExemplares.setText(String.valueOf(servico.totalExemplaresDisponiveis()));
+        lblHoje.setText("Situação calculada em " + Formato.data(hoje) + " | multa: "
+                + Formato.moeda(Emprestimo.MULTA_POR_DIA) + " por dia");
+    }
+
+    private void consultar() {
+        String situacao = (String) cmbSituacao.getSelectedItem();
+        UtilTela.preencherTabela(tblEmprestimos,
+                servico.consultarEmprestimos(situacao, txtPesquisa.getText(), LocalDate.now()));
+        lblSelecionado.setText(" ");
+    }
+
+    private void atualizarTela() {
+        consultar();
+        atualizarResumo();
+        mostrarInfoLeitor();
+        mostrarInfoLivro();
+    }
+
+    /** Devolve o empréstimo selecionado na tabela ou avisa o usuário. */
+    private Emprestimo selecionado(String acao) {
+        int codigo = UtilTela.codigoSelecionado(tblEmprestimos);
+        if (codigo < 0) {
+            UtilTela.avisar(this, "Selecione na tabela o empréstimo que deseja " + acao + ".");
+            return null;
+        }
+        return servico.buscarEmprestimo(codigo);
+    }
+
+    /**
+     * This method is called from within the constructor to initialize the form.
+     * WARNING: Do NOT modify this code. The content of this method is always
+     * regenerated by the Form Editor.
+     */
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    private void initComponents() {
+
+        lblTituloTela = new javax.swing.JLabel();
+        pnlNovo = new javax.swing.JPanel();
+        lblLeitor = new javax.swing.JLabel();
+        cmbLeitor = new javax.swing.JComboBox<>();
+        lblLivro = new javax.swing.JLabel();
+        cmbLivro = new javax.swing.JComboBox<>();
+        lblData = new javax.swing.JLabel();
+        txtData = new javax.swing.JTextField();
+        lblDataDica = new javax.swing.JLabel();
+        lblInfoLeitor = new javax.swing.JLabel();
+        lblInfoLivro = new javax.swing.JLabel();
+        btnEmprestar = new javax.swing.JButton();
+        lblPrevisao = new javax.swing.JLabel();
+        pnlResumo = new javax.swing.JPanel();
+        lblAtivosT = new javax.swing.JLabel();
+        lblAtivos = new javax.swing.JLabel();
+        lblAtrasadosT = new javax.swing.JLabel();
+        lblAtrasados = new javax.swing.JLabel();
+        lblDevolvidosT = new javax.swing.JLabel();
+        lblDevolvidos = new javax.swing.JLabel();
+        lblMultasT = new javax.swing.JLabel();
+        lblMultas = new javax.swing.JLabel();
+        lblExemplaresT = new javax.swing.JLabel();
+        lblExemplares = new javax.swing.JLabel();
+        lblHoje = new javax.swing.JLabel();
+        pnlConsulta = new javax.swing.JPanel();
+        lblSituacao = new javax.swing.JLabel();
+        cmbSituacao = new javax.swing.JComboBox<>();
+        lblPesquisa = new javax.swing.JLabel();
+        txtPesquisa = new javax.swing.JTextField();
+        btnPesquisar = new javax.swing.JButton();
+        btnTodos = new javax.swing.JButton();
+        jScrollPane1 = new javax.swing.JScrollPane();
+        tblEmprestimos = new javax.swing.JTable();
+        btnDevolver = new javax.swing.JButton();
+        btnRenovar = new javax.swing.JButton();
+        btnExcluir = new javax.swing.JButton();
+        lblSelecionado = new javax.swing.JLabel();
+        btnSair = new javax.swing.JButton();
+
+        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+        setTitle("Empréstimos e Devoluções");
+        setPreferredSize(new java.awt.Dimension(1016, 655));
+        setResizable(false);
+        getContentPane().setLayout(null);
+
+        lblTituloTela.setFont(new java.awt.Font("Segoe UI", 1, 20)); // NOI18N
+        lblTituloTela.setText("Empréstimos e Devoluções");
+        getContentPane().add(lblTituloTela);
+        lblTituloTela.setBounds(20, 10, 700, 32);
+
+        pnlNovo.setBorder(javax.swing.BorderFactory.createTitledBorder("Registrar Empréstimo"));
+        pnlNovo.setLayout(null);
+
+        lblLeitor.setText("Leitor:");
+        pnlNovo.add(lblLeitor);
+        lblLeitor.setBounds(15, 30, 80, 24);
+
+        cmbLeitor.addItemListener(new java.awt.event.ItemListener() {
+            public void itemStateChanged(java.awt.event.ItemEvent evt) {
+                cmbLeitorItemStateChanged(evt);
+            }
+        });
+        pnlNovo.add(cmbLeitor);
+        cmbLeitor.setBounds(95, 30, 450, 26);
+
+        lblLivro.setText("Livro:");
+        pnlNovo.add(lblLivro);
+        lblLivro.setBounds(15, 65, 80, 24);
+
+        cmbLivro.addItemListener(new java.awt.event.ItemListener() {
+            public void itemStateChanged(java.awt.event.ItemEvent evt) {
+                cmbLivroItemStateChanged(evt);
+            }
+        });
+        pnlNovo.add(cmbLivro);
+        cmbLivro.setBounds(95, 65, 450, 26);
+
+        lblData.setText("Data:");
+        pnlNovo.add(lblData);
+        lblData.setBounds(15, 100, 80, 24);
+
+        txtData.setToolTipText("Data da operação no formato dd/mm/aaaa");
+        pnlNovo.add(txtData);
+        txtData.setBounds(95, 100, 110, 26);
+
+        lblDataDica.setText("(data da operação: dd/mm/aaaa)");
+        pnlNovo.add(lblDataDica);
+        lblDataDica.setBounds(215, 100, 330, 24);
+
+        lblInfoLeitor.setText(" ");
+        pnlNovo.add(lblInfoLeitor);
+        lblInfoLeitor.setBounds(15, 135, 530, 22);
+
+        lblInfoLivro.setText(" ");
+        pnlNovo.add(lblInfoLivro);
+        lblInfoLivro.setBounds(15, 157, 530, 22);
+
+        btnEmprestar.setText("Registrar Empréstimo");
+        btnEmprestar.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnEmprestarActionPerformed(evt);
+            }
+        });
+        pnlNovo.add(btnEmprestar);
+        btnEmprestar.setBounds(15, 182, 200, 30);
+
+        lblPrevisao.setText(" ");
+        pnlNovo.add(lblPrevisao);
+        lblPrevisao.setBounds(230, 182, 315, 30);
+
+        getContentPane().add(pnlNovo);
+        pnlNovo.setBounds(20, 50, 560, 220);
+
+        pnlResumo.setBorder(javax.swing.BorderFactory.createTitledBorder("Resumo"));
+        pnlResumo.setLayout(null);
+
+        lblAtivosT.setText("Empréstimos ativos:");
+        pnlResumo.add(lblAtivosT);
+        lblAtivosT.setBounds(15, 30, 220, 24);
+
+        lblAtivos.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        lblAtivos.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
+        lblAtivos.setText("0");
+        pnlResumo.add(lblAtivos);
+        lblAtivos.setBounds(240, 30, 130, 24);
+
+        lblAtrasadosT.setText("Em atraso:");
+        pnlResumo.add(lblAtrasadosT);
+        lblAtrasadosT.setBounds(15, 60, 220, 24);
+
+        lblAtrasados.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        lblAtrasados.setForeground(new java.awt.Color(180, 30, 30));
+        lblAtrasados.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
+        lblAtrasados.setText("0");
+        pnlResumo.add(lblAtrasados);
+        lblAtrasados.setBounds(240, 60, 130, 24);
+
+        lblDevolvidosT.setText("Devolvidos:");
+        pnlResumo.add(lblDevolvidosT);
+        lblDevolvidosT.setBounds(15, 90, 220, 24);
+
+        lblDevolvidos.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        lblDevolvidos.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
+        lblDevolvidos.setText("0");
+        pnlResumo.add(lblDevolvidos);
+        lblDevolvidos.setBounds(240, 90, 130, 24);
+
+        lblMultasT.setText("Multas recebidas:");
+        pnlResumo.add(lblMultasT);
+        lblMultasT.setBounds(15, 120, 220, 24);
+
+        lblMultas.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        lblMultas.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
+        lblMultas.setText("R$ 0,00");
+        pnlResumo.add(lblMultas);
+        lblMultas.setBounds(240, 120, 130, 24);
+
+        lblExemplaresT.setText("Exemplares disponíveis:");
+        pnlResumo.add(lblExemplaresT);
+        lblExemplaresT.setBounds(15, 150, 220, 24);
+
+        lblExemplares.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        lblExemplares.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
+        lblExemplares.setText("0");
+        pnlResumo.add(lblExemplares);
+        lblExemplares.setBounds(240, 150, 130, 24);
+
+        lblHoje.setText(" ");
+        pnlResumo.add(lblHoje);
+        lblHoje.setBounds(15, 185, 355, 24);
+
+        getContentPane().add(pnlResumo);
+        pnlResumo.setBounds(590, 50, 390, 220);
+
+        pnlConsulta.setBorder(javax.swing.BorderFactory.createTitledBorder("Consultar Empréstimos"));
+        pnlConsulta.setLayout(null);
+
+        lblSituacao.setText("Situação:");
+        pnlConsulta.add(lblSituacao);
+        lblSituacao.setBounds(15, 27, 65, 24);
+
+        cmbSituacao.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Todos", "Ativos", "Atrasados", "Devolvidos" }));
+        cmbSituacao.addItemListener(new java.awt.event.ItemListener() {
+            public void itemStateChanged(java.awt.event.ItemEvent evt) {
+                cmbSituacaoItemStateChanged(evt);
+            }
+        });
+        pnlConsulta.add(cmbSituacao);
+        cmbSituacao.setBounds(80, 27, 140, 26);
+
+        lblPesquisa.setText("Leitor ou livro:");
+        pnlConsulta.add(lblPesquisa);
+        lblPesquisa.setBounds(240, 27, 100, 24);
+
+        txtPesquisa.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                txtPesquisaActionPerformed(evt);
+            }
+        });
+        pnlConsulta.add(txtPesquisa);
+        txtPesquisa.setBounds(340, 27, 400, 26);
+
+        btnPesquisar.setText("Pesquisar");
+        btnPesquisar.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnPesquisarActionPerformed(evt);
+            }
+        });
+        pnlConsulta.add(btnPesquisar);
+        btnPesquisar.setBounds(750, 25, 100, 30);
+
+        btnTodos.setText("Limpar");
+        btnTodos.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnTodosActionPerformed(evt);
+            }
+        });
+        pnlConsulta.add(btnTodos);
+        btnTodos.setBounds(855, 25, 90, 30);
+
+        getContentPane().add(pnlConsulta);
+        pnlConsulta.setBounds(20, 275, 960, 65);
+
+        tblEmprestimos.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+
+            },
+            new String [] {
+                "Código", "Leitor", "Livro", "Empréstimo", "Prev. Devolução", "Devolução", "Situação", "Multa"
+            }
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false, false, false, false, false, false, false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
+        tblEmprestimos.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                tblEmprestimosMouseClicked(evt);
+            }
+        });
+
+        jScrollPane1.setViewportView(tblEmprestimos);
+
+        getContentPane().add(jScrollPane1);
+        jScrollPane1.setBounds(20, 350, 960, 200);
+
+        btnDevolver.setText("Registrar Devolução");
+        btnDevolver.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnDevolverActionPerformed(evt);
+            }
+        });
+        getContentPane().add(btnDevolver);
+        btnDevolver.setBounds(20, 565, 170, 32);
+
+        btnRenovar.setText("Renovar Prazo");
+        btnRenovar.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnRenovarActionPerformed(evt);
+            }
+        });
+        getContentPane().add(btnRenovar);
+        btnRenovar.setBounds(200, 565, 140, 32);
+
+        btnExcluir.setText("Excluir Empréstimo");
+        btnExcluir.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnExcluirActionPerformed(evt);
+            }
+        });
+        getContentPane().add(btnExcluir);
+        btnExcluir.setBounds(350, 565, 160, 32);
+
+        lblSelecionado.setText(" ");
+        getContentPane().add(lblSelecionado);
+        lblSelecionado.setBounds(525, 565, 345, 32);
+
+        btnSair.setText("Sair");
+        btnSair.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnSairActionPerformed(evt);
+            }
+        });
+        getContentPane().add(btnSair);
+        btnSair.setBounds(880, 565, 100, 32);
+
+        pack();
+        setLocationRelativeTo(null);
+    }// </editor-fold>//GEN-END:initComponents
+
+    private void btnEmprestarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEmprestarActionPerformed
+        try {
+            Leitor leitor = (Leitor) cmbLeitor.getSelectedItem();
+            Livro livro = (Livro) cmbLivro.getSelectedItem();
+            Emprestimo e = servico.registrarEmprestimo(leitor, livro, dataOperacao());
+            atualizarTela();
+            UtilTela.informar(this, "Empréstimo nº " + e.getCodigo() + " registrado!\n\n"
+                    + "Leitor: " + leitor.getNome() + "\n"
+                    + "Livro: " + livro.getTitulo() + "\n"
+                    + "Devolver até: " + Formato.data(e.getDataPrevista()));
+        } catch (RuntimeException ex) {
+            UtilTela.avisar(this, ex.getMessage());
+        }
+    }//GEN-LAST:event_btnEmprestarActionPerformed
+
+    private void btnDevolverActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDevolverActionPerformed
+        Emprestimo e = selecionado("devolver");
+        if (e == null) {
+            return;
+        }
+        try {
+            LocalDate data = dataOperacao();
+            long atraso = e.isAtivo() ? e.diasAtraso(data) : 0;
+            double multa = servico.registrarDevolucao(e.getCodigo(), data);
+            atualizarTela();
+            String msg = "Devolução registrada em " + Formato.data(data) + ".\n\n"
+                    + "Livro: " + e.getLivro().getTitulo() + "\n"
+                    + "Leitor: " + e.getLeitor().getNome() + "\n";
+            if (multa > 0) {
+                msg += "\nDevolvido com " + atraso + " dia(s) de atraso.\nMulta a pagar: " + Formato.moeda(multa);
+            } else {
+                msg += "\nDevolvido dentro do prazo. Sem multa.";
+            }
+            UtilTela.informar(this, msg);
+        } catch (RuntimeException ex) {
+            UtilTela.avisar(this, ex.getMessage());
+        }
+    }//GEN-LAST:event_btnDevolverActionPerformed
+
+    private void btnRenovarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRenovarActionPerformed
+        Emprestimo e = selecionado("renovar");
+        if (e == null) {
+            return;
+        }
+        try {
+            servico.renovarEmprestimo(e.getCodigo(), dataOperacao());
+            atualizarTela();
+            UtilTela.informar(this, "Prazo renovado! Nova data de devolução: " + Formato.data(e.getDataPrevista())
+                    + "\nRenovações usadas: " + e.getRenovacoes() + " de " + Emprestimo.MAX_RENOVACOES);
+        } catch (RuntimeException ex) {
+            UtilTela.avisar(this, ex.getMessage());
+        }
+    }//GEN-LAST:event_btnRenovarActionPerformed
+
+    private void btnExcluirActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnExcluirActionPerformed
+        Emprestimo e = selecionado("excluir");
+        if (e == null) {
+            return;
+        }
+        String aviso = e.isAtivo() ? "\nO exemplar voltará a ficar disponível no acervo." : "";
+        if (!UtilTela.confirmar(this, "Excluir o empréstimo nº " + e.getCodigo() + " ("
+                + e.getLivro().getTitulo() + " - " + e.getLeitor().getNome() + ")?" + aviso)) {
+            return;
+        }
+        try {
+            servico.excluirEmprestimo(e.getCodigo());
+            atualizarTela();
+            UtilTela.informar(this, "Empréstimo excluído.");
+        } catch (RuntimeException ex) {
+            UtilTela.avisar(this, ex.getMessage());
+        }
+    }//GEN-LAST:event_btnExcluirActionPerformed
+
+    private void btnSairActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSairActionPerformed
+        dispose();
+    }//GEN-LAST:event_btnSairActionPerformed
+
+    private void cmbLeitorItemStateChanged(java.awt.event.ItemEvent evt) {//GEN-FIRST:event_cmbLeitorItemStateChanged
+        mostrarInfoLeitor();
+    }//GEN-LAST:event_cmbLeitorItemStateChanged
+
+    private void cmbLivroItemStateChanged(java.awt.event.ItemEvent evt) {//GEN-FIRST:event_cmbLivroItemStateChanged
+        mostrarInfoLivro();
+    }//GEN-LAST:event_cmbLivroItemStateChanged
+
+    private void cmbSituacaoItemStateChanged(java.awt.event.ItemEvent evt) {//GEN-FIRST:event_cmbSituacaoItemStateChanged
+        if (evt.getStateChange() == java.awt.event.ItemEvent.SELECTED) {
+            consultar();
+        }
+    }//GEN-LAST:event_cmbSituacaoItemStateChanged
+
+    private void tblEmprestimosMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblEmprestimosMouseClicked
+        int codigo = UtilTela.codigoSelecionado(tblEmprestimos);
+        if (codigo < 0) {
+            return;
+        }
+        Emprestimo e = servico.buscarEmprestimo(codigo);
+        lblSelecionado.setText("<html>Selecionado: nº " + e.getCodigo() + " - " + e.getSituacao(LocalDate.now())
+                + "<br>Renovações: " + e.getRenovacoes() + " de " + Emprestimo.MAX_RENOVACOES + "</html>");
+    }//GEN-LAST:event_tblEmprestimosMouseClicked
+
+    private void btnPesquisarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnPesquisarActionPerformed
+        consultar();
+    }//GEN-LAST:event_btnPesquisarActionPerformed
+
+    private void txtPesquisaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtPesquisaActionPerformed
+        consultar();
+    }//GEN-LAST:event_txtPesquisaActionPerformed
+
+    private void btnTodosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTodosActionPerformed
+        txtPesquisa.setText("");
+        cmbSituacao.setSelectedIndex(0);
+        consultar();
+    }//GEN-LAST:event_btnTodosActionPerformed
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnDevolver;
+    private javax.swing.JButton btnEmprestar;
+    private javax.swing.JButton btnExcluir;
+    private javax.swing.JButton btnPesquisar;
+    private javax.swing.JButton btnRenovar;
+    private javax.swing.JButton btnSair;
+    private javax.swing.JButton btnTodos;
+    private javax.swing.JComboBox<biblioteca.modelo.Leitor> cmbLeitor;
+    private javax.swing.JComboBox<biblioteca.modelo.Livro> cmbLivro;
+    private javax.swing.JComboBox<String> cmbSituacao;
+    private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JLabel lblAtivos;
+    private javax.swing.JLabel lblAtivosT;
+    private javax.swing.JLabel lblAtrasados;
+    private javax.swing.JLabel lblAtrasadosT;
+    private javax.swing.JLabel lblData;
+    private javax.swing.JLabel lblDataDica;
+    private javax.swing.JLabel lblDevolvidos;
+    private javax.swing.JLabel lblDevolvidosT;
+    private javax.swing.JLabel lblExemplares;
+    private javax.swing.JLabel lblExemplaresT;
+    private javax.swing.JLabel lblHoje;
+    private javax.swing.JLabel lblInfoLeitor;
+    private javax.swing.JLabel lblInfoLivro;
+    private javax.swing.JLabel lblLeitor;
+    private javax.swing.JLabel lblLivro;
+    private javax.swing.JLabel lblMultas;
+    private javax.swing.JLabel lblMultasT;
+    private javax.swing.JLabel lblPesquisa;
+    private javax.swing.JLabel lblPrevisao;
+    private javax.swing.JLabel lblSelecionado;
+    private javax.swing.JLabel lblSituacao;
+    private javax.swing.JLabel lblTituloTela;
+    private javax.swing.JPanel pnlConsulta;
+    private javax.swing.JPanel pnlNovo;
+    private javax.swing.JPanel pnlResumo;
+    private javax.swing.JTable tblEmprestimos;
+    private javax.swing.JTextField txtData;
+    private javax.swing.JTextField txtPesquisa;
+    // End of variables declaration//GEN-END:variables
+}
